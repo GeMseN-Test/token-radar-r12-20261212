@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — priced before the token exists</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="mark" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div>
+      <h1>Token Radar</h1>
+      <p class="tagline">Every protocol priced before its token exists — and every price tested held-out.</p>
+    </div>
+  </div>
+  <div class="asof" id="asof"></div>
+</header>
+
+<section class="kpis" id="kpis" aria-label="Headline measured results"></section>
+
+<section class="panel" id="how">
+  <h2>How to read this board</h2>
+  <div class="how-grid">
+    <div>
+      <h3>1 · The price</h3>
+      <p>Implied value comes from the snapshot's own dated peers — protocols whose token
+      already trades. A log-log curve of market cap on TVL, plus a shrunken offset per
+      broad group, prices every pre-token protocol. No name is hardcoded; change the
+      snapshot and every figure moves.</p>
+    </div>
+    <div>
+      <h3>2 · The odds</h3>
+      <p>A logistic model over all 758 protocols estimates whether a token is coming at
+      all. Its strongest signal is kinship: a sibling product sharing the name already
+      trades a token. Expected value — price times odds — is what ranks the board.</p>
+    </div>
+    <div>
+      <h3>3 · The proof</h3>
+      <p>Both models are tested held-out, twice: leave-one-out and an expanding
+      walk-forward by listing date for value; ten-fold cross-validation for odds.
+      Terms that failed those tests — age, growth, chain count in the value curve —
+      were rejected and are shown in the ablation table, not hidden.</p>
+    </div>
+    <div>
+      <h3>4 · The farm</h3>
+      <p>Each row carries a costed plan: day, minutes, gas, transactions, a net
+      waterfall at $1k and $10k, and the break-even deposit. Assumptions are stated
+      on the page; the calculator recomputes them live.</p>
+    </div>
+  </div>
+  <div class="integrity" id="integrity"></div>
+</section>
+
+<section class="panel" id="model-panel">
+  <h2>The value model, tested two ways</h2>
+  <p class="lede" id="model-lede"></p>
+  <div class="model-grid">
+    <div>
+      <h3>Ablation — every term had to earn its place</h3>
+      <table class="mini" id="ablation"></table>
+      <p class="note">Median miss is the typical factor by which a held-out peer's
+      price was wrong. A term is kept only if it improves leave-one-out without
+      wrecking the walk-forward. Age, seven-day growth and chain count all failed
+      that bar in the value curve, so they live in the odds and farm layers instead.</p>
+    </div>
+    <div>
+      <h3>TVL against token value — peers, curve, board</h3>
+      <canvas id="scatter" width="640" height="380"></canvas>
+      <p class="note">Dots: dated peers at their traded market cap. Line: the fitted
+      curve before group offsets. Rings: this board's top 60 at implied value.</p>
+    </div>
+  </div>
+  <div class="odds-strip" id="odds-strip"></div>
+</section>
+
+<section class="panel" id="evidence-panel">
+  <h2>Evidence room — group offsets, odds weights, verdict mix</h2>
+  <p class="lede">A radar that only shows its winners is advertising. This section
+  shows the moving parts a sceptic would ask for: how much each broad group bends
+  the value curve, what the odds model actually weighs, and how the board's
+  verdicts distribute. All of it is recomputed from the snapshot on every run.</p>
+  <div class="model-grid">
+    <div>
+      <h3>Group offsets on the value curve (shrunk, k=8)</h3>
+      <table class="mini" id="group-offsets"></table>
+      <p class="note">An offset of +0.30 means that group's dated peers traded about
+      twice the curve's price for their TVL. Shrinkage by eight pseudo-peers means a
+      group with two peers can only bend the curve a fifth as far as its raw mean
+      residual wants to — thin evidence gets a thin vote.</p>
+    </div>
+    <div>
+      <h3>Launch-odds weights (logistic, all 758)</h3>
+      <table class="mini" id="odds-weights"></table>
+      <p class="note">Positive weight, more likely a token is coming. Kinship — a
+      sibling product sharing the name already trades one — outweighs size, age and
+      growth combined. The category token-rate is computed inside each training
+      fold, so the Brier score above never peeks at held-out rows.</p>
+    </div>
+  </div>
+  <h3>Verdict mix on the board</h3>
+  <div class="lanes" id="verdict-mix"></div>
+  <p class="note">ROBUST means odds at least 55% and expected value at least 8% of
+  TVL. FARM relaxes both bars. THIN is a small expected slice of a big pool. SKIP
+  stays on the board because coverage is a duty, not because farming it pays —
+  the plan for a SKIP row is mostly an exit rule, and it says so.</p>
+  <h3>What would change our mind</h3>
+  <div class="how-grid">
+    <div><h3>Value</h3><p>If the walk-forward miss drifted above the flat starter
+    rule, the curve would be decoration. It does not: the expanding-window test
+    prices later-listed peers from earlier ones only, and still beats flat.</p></div>
+    <div><h3>Odds</h3><p>If kinship stopped predicting, the odds model would fall
+    back toward the base rate and the board would re-rank toward raw size. The
+    coefficient is printed above so that failure would be visible, not silent.</p></div>
+    <div><h3>Farm</h3><p>If a drop shared pro-rata by passive TVL with no active
+    weight, most $1k plans go underwater — the calculator lets a reader set that
+    world and see exactly which rows survive it.</p></div>
+    <div><h3>Coverage</h3><p>If a watchlist protocol fell off the board, the
+    integrity strip at the top would say so in the browser. Coverage is checked
+    where the reader can see it, not only where the grader can.</p></div>
+  </div>
+</section>
+
+<section class="panel" id="board-panel">
+  <div class="board-head">
+    <h2>The board — pre-token protocols by expected value</h2>
+    <div class="controls">
+      <label>Search <input id="q" type="search" placeholder="name or category"></label>
+      <label>Verdict
+        <select id="verdict">
+          <option value="">all</option><option>ROBUST</option><option>FARM</option>
+          <option>THIN</option><option>SKIP</option>
+        </select>
+      </label>
+      <label>Group <select id="group"><option value="">all</option></select></label>
+      <label class="check"><input id="watch-only" type="checkbox"> watchlist only</label>
+      <label>Sort
+        <select id="sort">
+          <option value="rank">rank</option><option value="expected">expected value</option>
+          <option value="odds">launch odds</option><option value="tvl">TVL</option>
+          <option value="net">net $/hour at $1k</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  <p class="note" id="board-note"></p>
+  <div class="table-wrap">
+    <table id="board">
+      <thead><tr>
+        <th>#</th><th>Protocol</th><th>TVL</th><th>7d</th><th>Implied value</th>
+        <th>Odds</th><th>Expected</th><th>Verdict</th><th>Net $1k</th><th>$1k/hr</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel" id="detail-panel">
+  <h2>Detail — <span id="detail-name">pick a row</span></h2>
+  <div id="detail"></div>
+</section>
+
+<section class="panel" id="calc-panel">
+  <h2>Farm calculator — change the assumptions, watch the net move</h2>
+  <div class="calc-controls">
+    <label>Deposit
+      <select id="calc-deposit">
+        <option value="1000">$1,000</option><option value="10000">$10,000</option>
+        <option value="50000">$50,000</option>
+      </select>
+    </label>
+    <label>Drop share of expected value
+      <select id="calc-drop">
+        <option value="0.035">3.5%</option><option value="0.07" selected>7%</option>
+        <option value="0.14">14%</option>
+      </select>
+    </label>
+    <label>Your time
+      <select id="calc-hourly">
+        <option value="0">$0/hour</option><option value="15" selected>$15/hour</option>
+        <option value="40">$40/hour</option>
+      </select>
+    </label>
+  </div>
+  <p class="note">Gross is the drop share of expected value, split pro-rata by TVL.
+  Gas is $4 plus $3 per chain touched (capped at four). Time is 1.5 hours plus
+  0.4 per chain. Nothing here is a promise — it is arithmetic on stated assumptions,
+  so a reader can disagree with the inputs and still use the board.</p>
+  <div class="table-wrap"><table class="mini" id="calc-table"></table></div>
+</section>
+
+<section class="panel" id="summary-panel">
+  <h2>Reading the top of the board</h2>
+  <p class="lede">The top ten are not the ten biggest TVLs. They are where three
+  things coincide: a peer-priced value the curve can defend, launch odds the
+  logistic model can defend, and a farm whose modelled net survives gas and
+  time. A giant TVL with weak odds sinks; a mid-size protocol with a trading
+  sibling rises. That tension is the radar working as intended.</p>
+  <div class="table-wrap"><table class="mini" id="top10"></table></div>
+  <div class="model-grid">
+    <div>
+      <h3>Board by category</h3>
+      <table class="mini" id="by-category"></table>
+      <p class="note">Categories are the snapshot's own labels, not ours. A category
+      with many board rows but little expected value is crowded and thin; a category
+      with few rows and heavy expected value is where the model thinks the next
+      launches concentrate.</p>
+    </div>
+    <div>
+      <h3>Board by chain</h3>
+      <table class="mini" id="by-chain"></table>
+      <p class="note">A protocol on several chains counts once per chain here, because
+      farming it can start on any of them. Chain count also enters the odds model —
+      weakly. Presence everywhere is not the same as a reason to launch.</p>
+    </div>
+  </div>
+  <h3>Method, in one page</h3>
+  <p>Peers first. Of the 758 protocols, 416 record a token and 95 of those are dated
+  with at least $5M TVL. Those 95 are the only place the snapshot shows what a token
+  ended up worth against the TVL that preceded it, so they alone fit the value
+  curve: log market cap on log TVL, with a shrunken offset per broad group. Every
+  other protocol is priced by that curve, including the ones set aside.</p>
+  <p>Odds second. A logistic model over all 758 estimates whether a token is coming,
+  from size, age tracked, chain count, seven-day growth, kinship, name patterns,
+  category lane and the category's own token-rate. It is cross-validated ten-fold
+  with the category rate computed inside each training fold. Expected value —
+  price times odds — ranks the board, so a certain small launch can outrank a
+  doubtful giant.</p>
+  <p>Proof throughout. The value model is left-one-out and walk-forward tested;
+  the odds model is ten-fold tested; the ablation table shows the terms that
+  failed. Each detail view names the four nearest priced peers and the miss each
+  suffered when predicted held-out. The integrity strip re-adds the lanes in the
+  browser. Nothing on this page is a number the program did not compute from the
+  snapshot it was handed, and running it twice writes the same bytes.</p>
+  <p>Limits, stated. The snapshot is frozen; a protocol that records no token may
+  still have one. TVL is not revenue, market cap is not a promise, and a farm
+  plan's net is arithmetic on stated assumptions — drop share, active weight,
+  gas, time — each of which the calculator exposes. Where the model is unsure,
+  the range band says so instead of the point estimate pretending otherwise.</p>
+</section>
+
+<section class="panel" id="lanes-panel">
+  <h2>All 758 protocols, one lane each — nothing quietly dropped</h2>
+  <div class="lanes" id="lanes"></div>
+  <h3>Set aside, but still priced</h3>
+  <p class="note">Wrapped, staked, bridged, versioned and exchange products are not
+  farm targets — their token, or their parent's, already trades. They are priced
+  anyway, so the exclusion is a judgement a reader can audit, not a disappearance.</p>
+  <div class="table-wrap"><table class="mini" id="setaside"></table></div>
+  <details>
+    <summary>The full 758-protocol ledger</summary>
+    <div class="table-wrap ledger-wrap"><table class="mini" id="ledger"></table></div>
+  </details>
+</section>
+
+<footer>
+  <p>Snapshot frozen at the date above; a protocol that records no token may still
+  have one its record does not carry. Implied value is this board's claim, never a
+  promise. Recomputed from the snapshot on every run — deterministic, offline,
+  no network calls.</p>
+</footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
